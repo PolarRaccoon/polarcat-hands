@@ -1,0 +1,56 @@
+- id: polarcat_hands_activity_notifications
+  alias: PolarCat Hands activity notifications
+  description: Show probable discovery, x402 intent, and paid-order lifecycle events.
+  mode: queued
+  max: 20
+  triggers:
+    - trigger: mqtt
+      topic: polarcat/hands/events
+  conditions:
+    - condition: template
+      value_template: >-
+        {{ trigger.payload_json.event_type in
+           ['discovery_hit', 'payment_challenge', 'payment_failed',
+            'order_queued', 'order_started', 'order_completed',
+            'proof_published', 'proof_withdrawn'] }}
+  actions:
+    - action: persistent_notification.create
+      data:
+        notification_id: >-
+          polarcat_{{ trigger.payload_json.order_id
+             | default(trigger.payload_json.event_id, true) }}
+        title: >-
+          {% set kind = trigger.payload_json.event_type %}
+          {% if kind == 'discovery_hit' %}PolarCat: probable agent discovery
+          {% elif kind == 'payment_challenge' %}PolarCat: payment terms requested
+          {% elif kind == 'payment_failed' %}PolarCat: payment attempt failed
+          {% elif kind == 'order_queued' %}PolarCat: new paid task
+          {% elif kind == 'order_started' %}PolarCat: task started
+          {% elif kind == 'order_completed' %}PolarCat: task completed
+          {% elif kind == 'proof_published' %}PolarCat: proof published
+          {% else %}PolarCat: proof withdrawn{% endif %}
+        message: >-
+          {% set event = trigger.payload_json %}
+          {% if event.event_type == 'discovery_hit' %}
+            {{ event.agent_family }} read {{ event.path }} at {{ event.occurred_at }}.
+            This is a possible discovery signal, not proof of agent intent.
+          {% elif event.event_type == 'payment_challenge' %}
+            {{ event.agent_family }} requested the x402 payment challenge at
+            {{ event.occurred_at }}.
+          {% elif event.event_type == 'payment_failed' %}
+            A signed x402 attempt from {{ event.agent_family }} did not settle at
+            {{ event.occurred_at }}.
+          {% elif event.event_type == 'order_queued' %}
+            {{ event.amount_atomic | int / 1000000 }} {{ event.asset_symbol }} paid.
+            Order {{ event.order_id }} is queued. Marker: {{ event.marker_nonce }}.
+          {% elif event.event_type == 'order_started' %}
+            Order {{ event.order_id }} is in progress. Marker: {{ event.marker_nonce }}.
+          {% elif event.event_type == 'order_completed' %}
+            Order {{ event.order_id }} completed. Evidence SHA-256:
+            {{ event.evidence_sha256 }}.
+          {% elif event.event_type == 'proof_published' %}
+            Proof {{ event.order_id }} is now public. Photo public:
+            {{ event.photo_public }}.
+          {% else %}
+            Proof {{ event.order_id }} was withdrawn from the public ledger.
+          {% endif %}

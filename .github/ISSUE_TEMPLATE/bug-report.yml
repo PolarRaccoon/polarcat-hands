@@ -1,0 +1,64 @@
+name: Bug report
+description: Report a reproducible PolarCat Hands defect without including secrets.
+title: "[bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Never include wallet secrets, capability tokens, MQTT credentials, signing
+        keys, private evidence, or precise location data.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 0.4.1
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Discovery or documentation
+        - x402 payment
+        - Order lifecycle
+        - Evidence or receipt verification
+        - Public proof
+        - MQTT or Home Assistant
+        - Deployment or upgrade
+        - Tests or tooling
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Observed behavior
+      description: Include minimal redacted output and exact status codes.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: redacted
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed all secrets, capabilities, private evidence, and precise locations.
+          required: true

@@ -1,0 +1,40 @@
+[Unit]
+Description=PolarCat Hands MQTT telemetry publisher
+Wants=network-online.target
+After=network-online.target polarcat-hands.service
+PartOf=polarcat-hands.service
+
+[Service]
+Type=simple
+User=polarhands
+Group=polarhands
+WorkingDirectory=/opt/polarcat-hands
+EnvironmentFile=-/etc/default/polarcat-hands
+EnvironmentFile=/etc/default/polarcat-hands-mqtt
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/polarcat-hands/.venv/bin/python -m app.mqtt_notifier
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+UMask=0077
+
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectControlGroups=true
+ProtectHome=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/polarcat-hands
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictRealtime=true
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

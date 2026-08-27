@@ -1,0 +1,93 @@
+name: Agent interoperability report
+description: Record a controlled discovery, x402, payment, or verification result.
+title: "[interop] AGENT — STAGE"
+labels: [interoperability]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Report behavior, not wallet material. Never include a private key, seed
+        phrase, order access token, payment signature, or unredacted private evidence.
+
+  - type: input
+    id: agent
+    attributes:
+      label: Agent or client
+      description: Product, model/client name, and version when available.
+      placeholder: Example Agent 2.3 using x402-client 1.4
+    validations:
+      required: true
+
+  - type: input
+    id: date
+    attributes:
+      label: Test time
+      description: UTC timestamp or date.
+      placeholder: 2026-08-27T20:30:00Z
+    validations:
+      required: true
+
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Highest completed stage
+      options:
+        - Discovered
+        - Understood offer
+        - Decoded payment challenge
+        - Paid on testnet
+        - Verified completion
+    validations:
+      required: true
+
+  - type: input
+    id: first_route
+    attributes:
+      label: First route fetched
+      placeholder: /.well-known/x402
+    validations:
+      required: true
+
+  - type: textarea
+    id: path
+    attributes:
+      label: Discovery and decision path
+      description: Routes used, conclusions reached, and any wrong assumptions.
+    validations:
+      required: true
+
+  - type: textarea
+    id: challenge
+    attributes:
+      label: x402 challenge interpretation
+      description: Network, asset, amount, scheme, receiver validation, and extensions. Redact signed payloads.
+
+  - type: textarea
+    id: intervention
+    attributes:
+      label: Human intervention required
+      description: Prompts, hints, custom code, manual wallet steps, or corrections.
+    validations:
+      required: true
+
+  - type: input
+    id: transaction
+    attributes:
+      label: Public testnet transaction
+      description: Optional public transaction hash only; never include payment signatures.
+
+  - type: textarea
+    id: verification
+    attributes:
+      label: Completion verification
+      description: Receipt result, evidence hash result, and any mismatch. Do not include access tokens.
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: This run used no real funds unless explicitly stated.
+          required: true
+        - label: I removed wallet secrets, capabilities, payment signatures, and private evidence.
+          required: true

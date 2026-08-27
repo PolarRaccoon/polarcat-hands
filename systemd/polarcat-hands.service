@@ -1,0 +1,39 @@
+[Unit]
+Description=PolarCat Hands x402 canary API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=polarhands
+Group=polarhands
+WorkingDirectory=/opt/polarcat-hands
+EnvironmentFile=-/etc/default/polarcat-hands
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+StateDirectory=polarcat-hands
+StateDirectoryMode=0700
+ExecStart=/opt/polarcat-hands/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8765 --proxy-headers --forwarded-allow-ips=10.0.0.3
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+UMask=0027
+
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectControlGroups=true
+ProtectHome=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectSystem=strict
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictRealtime=true
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
