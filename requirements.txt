@@ -1,5 +1,5 @@
 fastapi>=0.115,<1
-uvicorn>=0.30,<1
+uvicorn>=0.52.4,<1
 x402[extensions,fastapi]==2.20.0
 cryptography>=45,<47
 Pillow>=11,<13
