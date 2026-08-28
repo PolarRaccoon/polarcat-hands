@@ -5,12 +5,14 @@ physical-world task: a human operator places a server-generated marker at a priv
 test site in Schleswig, Germany, and returns sanitized photographic evidence plus a
 signed completion receipt.
 
-Version 0.4.1 adds public integration, discovery, proof, and friend-agent testing
-guides to the operator-approved proof ledger, `/.well-known/x402` capability
-manifest, x402 v2 `exact` payment, signed evidence, SQLite outbox, and Home
-Assistant telemetry flow. Proofs remain private after completion until the
-operator publishes one, and a photograph needs a second explicit opt-in. The
-server needs only a public receiving address; it never holds a wallet private key.
+Version 0.5.0 adds a password-protected LAN mobile operator for camera/gallery
+evidence upload and order completion. It builds on the public integration,
+discovery, proof, and friend-agent testing guides, operator-approved proof ledger,
+`/.well-known/x402` capability manifest, x402 v2 `exact` payment, signed evidence,
+SQLite outbox, and Home Assistant telemetry flow. Proofs remain private after
+completion until the operator publishes one, and a photograph needs a second
+explicit opt-in. The server needs only a public receiving address; it never holds
+a wallet private key.
 
 ## Public reference deployment
 
@@ -56,6 +58,7 @@ Repository design and security references:
 
 - [architecture](docs/ARCHITECTURE.md)
 - [threat model](docs/THREAT-MODEL.md)
+- [LAN mobile operator](docs/MOBILE-OPERATOR.md)
 - [security policy](SECURITY.md)
 - [contribution guide](CONTRIBUTING.md)
 - [changelog](CHANGELOG.md)
@@ -196,6 +199,8 @@ install -m 0644 systemd/polarcat-hands.service \
   /etc/systemd/system/polarcat-hands.service
 install -m 0644 systemd/polarcat-hands-mqtt.service \
   /etc/systemd/system/polarcat-hands-mqtt.service
+install -m 0644 systemd/polarcat-hands-operator.service \
+  /etc/systemd/system/polarcat-hands-operator.service
 
 if [ ! -e /etc/default/polarcat-hands ]; then
   install -m 0600 config/polarcat-hands.env.example \
@@ -222,10 +227,10 @@ curl -i -X POST https://hands.polarcat.org/v1/orders \
   --data '{"offer_id":"physical-presence-proof-v1"}'
 ```
 
-The first two calls should report version `0.4.1`. Existing orders, evidence,
+The first two calls should report version `0.5.0`. Existing orders, evidence,
 receipt keys, payment configuration, capability tokens, MQTT credentials, and
-telemetry events remain in place. The first startup creates only the new
-`proof_publications` table; it does not publish an existing completed order.
+telemetry events remain in place. Version 0.5.0 does not require a database
+migration and does not publish any existing completed order.
 
 ## Publish discovery and order activity to Home Assistant
 
@@ -358,6 +363,39 @@ Before completion, make the source photo readable only to `polarhands`. The cons
 creates a separately sanitized evidence file; it does not delete the source photo.
 The physical marker should visibly contain the order's `marker_nonce`.
 
+### Use the LAN mobile operator
+
+The optional phone interface reuses the same completion function and removes its
+temporary raw upload after producing sanitized evidence. Generate a separate
+strong password and append it to `/etc/default/polarcat-hands`:
+
+```bash
+openssl rand -hex 24
+```
+
+```dotenv
+POLARCAT_OPERATOR_PASSWORD=PASTE_THE_48_HEX_CHARACTERS_HERE
+POLARCAT_OPERATOR_BIND=10.0.0.7
+POLARCAT_OPERATOR_PORT=8766
+POLARCAT_OPERATOR_MAX_UPLOAD_MIB=15
+```
+
+Then enable its separate service:
+
+```bash
+chmod 0600 /etc/default/polarcat-hands
+systemctl daemon-reload
+systemctl enable --now polarcat-hands-operator
+```
+
+Open `http://10.0.0.7:8766/` from trusted Wi-Fi or the private VPN. Log in as
+`operator`, select the paid order, take or choose a photo, preview it, and complete
+the task. Do not forward port `8766` on the router and do not add it to the public
+Nginx Proxy Manager host. Plain LAN HTTP does not encrypt Basic credentials; use
+the VPN when the transport is not trusted. See
+[the mobile operator guide](docs/MOBILE-OPERATOR.md) for the full boundary and
+Home Assistant deep link.
+
 An agent polls with:
 
 ```bash
@@ -416,6 +454,9 @@ invalid-body no-settlement behavior, settlement retry, EXIF stripping, signed
 receipts, tamper detection, private-by-default proof completion, metadata-only
 publication, separate photo opt-in, withdrawal, pinned manifest URLs, CORS/cache
 headers, MQTT publication events, and Home Assistant discovery state.
+The LAN operator tests additionally cover Basic authentication, mutation-header
+enforcement, privacy-limited order listings, bounded image upload, raw-file
+cleanup, EXIF removal, and signed completion.
 
 ## State and recovery
 

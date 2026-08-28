@@ -9,7 +9,7 @@ flowchart TD
     A[Buyer agent] -->|Discovery and HTTP 402| B[FastAPI resource server]
     B <-->|Verify and settle| C[x402 facilitator]
     B --> D[(SQLite state and outbox)]
-    E[Local human operator] -->|Start, complete, publish| D
+    E[Local human operator] -->|CLI or LAN mobile UI| D
     E -->|Sanitized JPEG| F[Private evidence directory]
     B -->|Protected or opted-in evidence| F
     G[MQTT worker] --> D
@@ -23,7 +23,8 @@ flowchart TD
 | FastAPI application | Validates the fixed request, enforces x402, returns private order capabilities, and serves discovery/proofs |
 | x402 facilitator | Verifies and settles the payment; never receives PolarCat's receipt signing key |
 | SQLite store | Holds order state, settlement results, telemetry outbox, discovery aggregates, and proof publication state |
-| Operator console | Only local path for starting/completing work and publishing/withdrawing proofs |
+| Operator CLI | Local path for all lifecycle and proof-publication commands |
+| LAN mobile operator | Password-protected port 8766 UI for start, bounded photo upload, and completion only |
 | Evidence directory | Stores re-encoded EXIF-free JPEGs outside the public web root |
 | Receipt signer | Holds the local Ed25519 private key and signs canonical completion payloads |
 | MQTT worker | Publishes privacy-limited outbox events and aggregate state; cannot control orders |
@@ -53,8 +54,9 @@ alone from recovering an order capability.
 
 ## Completion and publication
 
-The local operator re-encodes evidence, strips source metadata, calculates its
-SHA-256, constructs the completion payload, and signs it with Ed25519. Completion
+The local CLI or LAN mobile operator re-encodes evidence, strips source metadata,
+calculates its SHA-256, constructs the completion payload, and signs it with
+Ed25519. The mobile service deletes the raw upload after processing. Completion
 updates the buyer's private order but creates no public proof.
 
 Public proof state is a separate SQLite record. `publish-proof` exposes receipt and

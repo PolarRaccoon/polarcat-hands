@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are applied to the current `0.4.x` line. Earlier preview releases
+Security fixes are applied to the current `0.5.x` line. Earlier preview releases
 should be upgraded before being exposed to the public internet.
 
 ## Reporting a vulnerability

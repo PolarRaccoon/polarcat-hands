@@ -43,8 +43,10 @@
           {% elif event.event_type == 'order_queued' %}
             {{ event.amount_atomic | int / 1000000 }} {{ event.asset_symbol }} paid.
             Order {{ event.order_id }} is queued. Marker: {{ event.marker_nonce }}.
+            [Open mobile operator](http://10.0.0.7:8766/#{{ event.order_id }})
           {% elif event.event_type == 'order_started' %}
             Order {{ event.order_id }} is in progress. Marker: {{ event.marker_nonce }}.
+            [Open mobile operator](http://10.0.0.7:8766/#{{ event.order_id }})
           {% elif event.event_type == 'order_completed' %}
             Order {{ event.order_id }} completed. Evidence SHA-256:
             {{ event.evidence_sha256 }}.

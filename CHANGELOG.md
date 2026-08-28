@@ -5,9 +5,17 @@ yet declared a stable `1.0` interface.
 
 ## Unreleased
 
-- Prepared the source for public collaboration under AGPL-3.0-or-later.
-- Added repository CI, dependency updates, hygiene checks, structured bug and
-  interoperability reports, contribution guidance, architecture, and threat model.
+## 0.5.0 — 2026-08-28
+
+- Added a separate password-protected LAN mobile operator service on port 8766.
+- Added paid-order selection, marker display, start control, rear-camera/gallery
+  selection, local preview, and one-tap evidence completion.
+- Streamed uploads through a bounded private temporary file, removed the raw upload
+  after processing, and retained EXIF-free JPEG evidence and signed receipts.
+- Added Home Assistant notification links that open and highlight the relevant
+  order without sending photographs through MQTT.
+- Added source-pixel safety limits and cleanup of orphaned sanitized evidence when
+  database completion fails.
 
 ## 0.4.1 — 2026-08-27
 
@@ -16,6 +24,9 @@ yet declared a stable `1.0` interface.
 - Added a machine-readable `/v1/docs` documentation index.
 - Linked documentation from the homepage, service manifest, `llms.txt`, sitemap,
   OpenAPI, and x402 well-known manifest.
+- Prepared the source for public collaboration under AGPL-3.0-or-later.
+- Added repository CI, dependency updates, hygiene checks, structured bug and
+  interoperability reports, contribution guidance, architecture, and threat model.
 
 ## 0.4.0 — 2026-08-27
 

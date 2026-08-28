@@ -1,0 +1,42 @@
+[Unit]
+Description=PolarCat Hands LAN mobile operator
+Wants=network-online.target
+After=network-online.target polarcat-hands.service
+
+[Service]
+Type=simple
+User=polarhands
+Group=polarhands
+WorkingDirectory=/opt/polarcat-hands
+EnvironmentFile=/etc/default/polarcat-hands
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=POLARCAT_OPERATOR_BIND=127.0.0.1
+Environment=POLARCAT_OPERATOR_PORT=8766
+StateDirectory=polarcat-hands
+StateDirectoryMode=0700
+ExecStart=/opt/polarcat-hands/.venv/bin/uvicorn app.operator_web:create_operator_app --factory --host ${POLARCAT_OPERATOR_BIND} --port ${POLARCAT_OPERATOR_PORT} --no-proxy-headers
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+UMask=0077
+
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectControlGroups=true
+ProtectHome=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/polarcat-hands
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictRealtime=true
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

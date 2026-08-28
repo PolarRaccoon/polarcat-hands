@@ -122,7 +122,7 @@ def test_disabled_mode_preserves_discovery(tmp_path: Path) -> None:
     with TestClient(app) as client:
         health = client.get("/healthz")
         assert health.status_code == 200
-        assert health.json()["version"] == "0.4.1"
+        assert health.json()["version"] == "0.5.0"
         assert health.json()["ordering_enabled"] is False
 
         offers = client.get("/v1/offers").json()

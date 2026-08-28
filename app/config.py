@@ -8,7 +8,7 @@ from typing import Literal
 from urllib.parse import urlparse
 
 
-SERVICE_VERSION = "0.4.1"
+SERVICE_VERSION = "0.5.0"
 PRICE_USD = "1.00"
 OFFER_ID = "physical-presence-proof-v1"
 

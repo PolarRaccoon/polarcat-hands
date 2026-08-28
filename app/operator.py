@@ -18,6 +18,7 @@ from .store import InvalidTransition, OrderRecord, OrderStore, utc_now
 
 
 MAX_EVIDENCE_DIMENSION = 2000
+MAX_SOURCE_PIXELS = 50_000_000
 
 
 def _print_json(value: Any) -> None:
@@ -66,6 +67,10 @@ def _prepare_evidence(source: Path, evidence_dir: Path, order_id: str) -> tuple[
 
     try:
         with Image.open(source) as opened:
+            if opened.width * opened.height > MAX_SOURCE_PIXELS:
+                raise ValueError(
+                    f"photo exceeds the {MAX_SOURCE_PIXELS:,}-pixel safety limit"
+                )
             opened.load()
             image = ImageOps.exif_transpose(opened)
             image.thumbnail(
@@ -128,50 +133,54 @@ def _complete_order(
     evidence_path, evidence = _prepare_evidence(
         photo, settings.evidence_dir, order.order_id
     )
-    evidence.update(
-        {
-            "captured_at": captured_at_utc,
-            "marker_nonce": order.marker_nonce,
-        }
-    )
+    try:
+        evidence.update(
+            {
+                "captured_at": captured_at_utc,
+                "marker_nonce": order.marker_nonce,
+            }
+        )
 
-    signer = ReceiptSigner.load_or_create(settings.data_dir)
-    payload = {
-        "receipt_schema": "polarcat-completion-receipt/1",
-        "service_id": "polarcat-human-endpoint",
-        "order_id": order.order_id,
-        "offer_id": order.offer_id,
-        "marker_nonce": order.marker_nonce,
-        "created_at": order.created_at,
-        "completed_at": completed_at,
-        "location": {
-            "country_code": "DE",
-            "region": "Schleswig-Holstein",
-            "city": "Schleswig",
-            "precision": "city",
-        },
-        "evidence": {
-            **evidence,
-            "download_url": (
-                f"{settings.public_base_url}/v1/orders/{order.order_id}/evidence"
-            ),
-        },
-        "payment": {
-            "protocol": "x402",
-            "network": order.payment_network,
-            "asset": order.payment_asset,
-            "amount_atomic": order.payment_amount,
-            "pay_to": order.pay_to,
-            "transaction": order.transaction_id,
-        },
-    }
-    receipt = signer.sign(payload)
-    return store.complete_order(
-        order.order_id,
-        evidence=evidence,
-        receipt=receipt,
-        evidence_path=evidence_path,
-    )
+        signer = ReceiptSigner.load_or_create(settings.data_dir)
+        payload = {
+            "receipt_schema": "polarcat-completion-receipt/1",
+            "service_id": "polarcat-human-endpoint",
+            "order_id": order.order_id,
+            "offer_id": order.offer_id,
+            "marker_nonce": order.marker_nonce,
+            "created_at": order.created_at,
+            "completed_at": completed_at,
+            "location": {
+                "country_code": "DE",
+                "region": "Schleswig-Holstein",
+                "city": "Schleswig",
+                "precision": "city",
+            },
+            "evidence": {
+                **evidence,
+                "download_url": (
+                    f"{settings.public_base_url}/v1/orders/{order.order_id}/evidence"
+                ),
+            },
+            "payment": {
+                "protocol": "x402",
+                "network": order.payment_network,
+                "asset": order.payment_asset,
+                "amount_atomic": order.payment_amount,
+                "pay_to": order.pay_to,
+                "transaction": order.transaction_id,
+            },
+        }
+        receipt = signer.sign(payload)
+        return store.complete_order(
+            order.order_id,
+            evidence=evidence,
+            receipt=receipt,
+            evidence_path=evidence_path,
+        )
+    except Exception:
+        evidence_path.unlink(missing_ok=True)
+        raise
 
 
 def build_parser() -> argparse.ArgumentParser:
