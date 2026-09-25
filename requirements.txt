@@ -4,4 +4,4 @@ x402[extensions,fastapi]==2.20.0
 cryptography>=45,<47
 Pillow>=11,<13
 paho-mqtt>=2.1,<3
-markdown-it-py>=4,<5
+markdown-it-py>=4.2.0,<5
